@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "name": "Наушники",
+    "price": 1990,
+    "category": "electronics",
+    "image": "https://via.placeholder.com/200x150?text=Наушники"
+  },
+  {
+    "id": 2,
+    "name": "Футболка",
+    "price": 990,
+    "category": "clothes",
+    "image": "https://via.placeholder.com/200x150?text=Футболка"
+  }
+]

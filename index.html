@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Магазин</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Мой магазин</h1>
+    <div class="cart-icon">
+      🛒 <span id="cart-count">0</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="filters">
+      <input type="text" id="search" placeholder="Поиск товаров..." />
+      <select id="category">
+        <option value="">Все категории</option>
+        <option value="electronics">Электроника</option>
+        <option value="clothes">Одежда</option>
+      </select>
+    </div>
+
+    <div id="product-list"></div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
