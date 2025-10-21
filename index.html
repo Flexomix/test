@@ -1,32 +1,155 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Магазин</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8" />
+<title>MT-Shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+/* --------- RESET + BASE --------- */
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Helvetica,Arial,sans-serif}
+body{background:#f2f2f2;color:#111}
+img{max-width:100%;display:block}
+button{cursor:pointer;border:none}
+a{text-decoration:none;color:inherit}
+
+/* --------- HEADER --------- */
+header{background:#0f0f0f;color:#fff;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:999}
+.logo{font-size:1.6rem;font-weight:700;letter-spacing:1px}
+nav{display:flex;gap:1.2rem}
+nav a{font-size:.9rem;text-transform:uppercase;letter-spacing:.5px;transition:.2s}
+nav a:hover{color:#00c2ff}
+
+/* --------- CART ICON --------- */
+.cart-icon{position:relative;font-size:1.3rem;cursor:pointer}
+.cart-icon span{position:absolute;top:-6px;right:-10px;background:#00c2ff;color:#000;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:.75rem;font-weight:700}
+
+/* --------- BANNER --------- */
+.banner{height:420px;background:url("https://source.unsplash.com/1600x500/?technology,gadgets") center/cover;position:relative;display:flex;align-items:center;justify-content:center;color:#fff}
+.banner::after{content:"";inset:0;background:rgba(0,0,0,.55);position:absolute}
+.banner h2{font-size:2.8rem;letter-spacing:1px;z-index:1;text-align:center}
+
+/* --------- PRODUCTS --------- */
+.container{max-width:1200px;margin:3rem auto;padding:0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.5rem}
+.card{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.08);transition:.3s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-4px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.card img{height:200px;object-fit:cover}
+.info{padding:1rem;display:flex;flex-direction:column;flex:1}
+.info h4{font-size:1.05rem;margin-bottom:.4rem}
+.price{margin-top:auto;font-weight:700;font-size:1.1rem;color:#00c2ff;margin-bottom:.8rem}
+.add{background:#0f0f0f;color:#fff;padding:.55rem 0;border-radius:4px;text-transform:uppercase;font-size:.75rem;letter-spacing:.5px;transition:.2s}
+.add:hover{background:#00c2ff;color:#000}
+
+/* --------- CART SIDEBAR --------- */
+.cart-panel{position:fixed;top:0;right:-320px;width:320px;height:100%;background:#fff;box-shadow:-5px 0 15px rgba(0,0,0,.15);transition:right .35s;z-index:1000;display:flex;flex-direction:column}
+.cart-panel.active{right:0}
+.cart-header{background:#0f0f0f;color:#fff;padding:1rem;display:flex;justify-content:space-between;align-items:center}
+.close{font-size:1.4rem;cursor:pointer}
+.cart-content{flex:1;padding:1rem;overflow:auto}
+.cart-item{display:flex;gap:.8rem;margin-bottom:1rem}
+.cart-item img{width:70px;height:70px;object-fit:cover;border-radius:4px}
+.cart-item div{flex:1}
+.cart-item button{background:none;color:#ff3838;font-size:.8rem;margin-top:.3rem}
+
+/* --------- FOOTER --------- */
+footer{background:#0f0f0f;color:#ccc;text-align:center;padding:2rem 0;font-size:.8rem;margin-top:4rem}
+</style>
 </head>
 <body>
-  <header>
-    <h1>Мой магазин</h1>
-    <div class="cart-icon">
-      🛒 <span id="cart-count">0</span>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">MT-SHOP</div>
+  <nav>
+    <a href="#">Каталог</a>
+    <a href="#">Доставка</a>
+    <a href="#">Контакты</a>
+  </nav>
+  <div class="cart-icon" onclick="toggleCart()">🛒<span id="cnt">0</span></div>
+</header>
+
+<!-- BANNER -->
+<section class="banner">
+  <h2>Гаджеты и техника по выгодным ценам</h2>
+</section>
+
+<!-- PRODUCT GRID -->
+<div class="container">
+  <div class="grid" id="catalog"></div>
+</div>
+
+<!-- CART PANEL -->
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <span>Корзина</span>
+    <span class="close" onclick="toggleCart()">✕</span>
+  </div>
+  <div class="cart-content" id="cartList"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>© 2025 MT-Shop. Все права защищены.</footer>
+
+<script>
+/* --------- DATA --------- */
+const items = [
+  {id:1,title:"Наушники Sony",price:2490,cat:"audio",img:"https://source.unsplash.com/300x300/?headphones"},
+  {id:2,title:"Xbox Controller",price:3190,cat:"gaming",img:"https://source.unsplash.com/300x300/?xbox,controller"},
+  {id:3,title:"PowerBank 20000",price:1590,cat:"gadgets",img:"https://source.unsplash.com/300x300/?powerbank"},
+  {id:4,title:"Smart-часы",price:4990,cat:"wearables",img:"https://source.unsplash.com/300x300/?smartwatch"},
+  {id:5,title:"Клавиатура RGB",price:2290,cat:"gaming",img:"https://source.unsplash.com/300x300/?keyboard,rgb"},
+  {id:6,title:"USB-хаб 7-портов",price:990,cat:"gadgets",img:"https://source.unsplash.com/300x300/?usb,hub"}
+];
+
+/* --------- RENDER --------- */
+const catalog = document.getElementById('catalog');
+items.forEach(p=>{
+  catalog.insertAdjacentHTML('beforeend',`
+  <div class="card">
+    <img src="${p.img}" alt="${p.title}">
+    <div class="info">
+      <h4>${p.title}</h4>
+      <div class="price">${p.price} ₽</div>
+      <button class="add" onclick="addToCart(${p.id})">Добавить</button>
     </div>
-  </header>
+  </div>`);
+});
 
-  <main>
-    <div id="filters">
-      <input type="text" id="search" placeholder="Поиск товаров..." />
-      <select id="category">
-        <option value="">Все категории</option>
-        <option value="electronics">Электроника</option>
-        <option value="clothes">Одежда</option>
-      </select>
-    </div>
+/* --------- CART LOGIC --------- */
+let cart = JSON.parse(localStorage.getItem('mtcart')||'[]');
+const cnt = document.getElementById('cnt');
+const cartList = document.getElementById('cartList');
 
-    <div id="product-list"></div>
-  </main>
+function saveCart(){localStorage.setItem('mtcart',JSON.stringify(cart)); updateCounter();}
+function updateCounter(){cnt.textContent=cart.length;}
 
-  <script src="script.js"></script>
+function addToCart(id){
+  cart.push(items.find(i=>i.id===id));
+  saveCart(); renderCart();
+}
+function removeFromCart(idx){
+  cart.splice(idx,1); saveCart(); renderCart();
+}
+function renderCart(){
+  cartList.innerHTML='';
+  if(!cart.length) cartList.innerHTML='<p style="color:#888">Корзина пуста</p>';
+  cart.forEach((it,idx)=>{
+    cartList.insertAdjacentHTML('beforeend',`
+    <div class="cart-item">
+      <img src="${it.img}" alt="">
+      <div>
+        <div>${it.title}</div>
+        <div>${it.price} ₽</div>
+        <button onclick="removeFromCart(${idx})">Удалить</button>
+      </div>
+    </div>`);
+  });
+}
+function toggleCart(){
+  document.getElementById('cartPanel').classList.toggle('active');
+  renderCart();
+}
+updateCounter();
+</script>
 </body>
 </html>
